@@ -156,6 +156,37 @@
   .start-ach:hover { color: var(--gold-hi); background: rgba(198, 166, 107, .08); }
   .start-ach:active { transform: scale(.92); }
 
+  /* ---------- 按钮点击光晕（淡金 · 月光流淌） ---------- */
+  .tool-btn, .start-ach, .btn, .ach-del { position: relative; }
+  .tap-halo {
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    opacity: 0; z-index: 1; will-change: opacity, transform;
+  }
+  .tap-halo.run { animation: tapHalo .96s cubic-bezier(.22, .61, .36, 1) both; }
+  @keyframes tapHalo {
+    0% {
+      opacity: 0; transform: scale(.97);
+      box-shadow: 0 0 0 0 rgba(255, 244, 214, 0), 0 0 0 0 rgba(240, 222, 180, 0), 0 0 0 0 rgba(214, 180, 120, 0), 0 0 0 0 rgba(198, 166, 107, 0), inset 0 0 0 rgba(255, 240, 204, 0);
+    }
+    16% {
+      opacity: 1; transform: scale(1);
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, .52), 0 0 16px 3px rgba(240, 222, 180, .38), 0 0 34px 9px rgba(214, 180, 120, .20), 0 0 62px 16px rgba(198, 166, 107, .09), inset 0 0 18px rgba(255, 240, 204, .13);
+      animation-timing-function: cubic-bezier(.25, .46, .45, .94);
+    }
+    46% {
+      opacity: 1; transform: scale(1.022);
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, .28), 0 0 24px 6px rgba(240, 222, 180, .22), 0 0 52px 16px rgba(214, 180, 120, .12), 0 0 96px 28px rgba(198, 166, 107, .06), inset 0 0 14px rgba(255, 240, 204, .06);
+      animation-timing-function: cubic-bezier(.4, 0, .6, 1);
+    }
+    100% {
+      opacity: 0; transform: scale(1.055);
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, 0), 0 0 34px 10px rgba(240, 222, 180, 0), 0 0 72px 24px rgba(214, 180, 120, 0), 0 0 130px 40px rgba(198, 166, 107, 0), inset 0 0 10px rgba(255, 240, 204, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tap-halo.run { animation-duration: .45s; }
+  }
+
   /* ---------- Modals ---------- */
   .modal {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20;
@@ -2998,6 +3029,35 @@
       startBgm();
     }
   });
+  /* ---------- 按钮点击光晕：pointerdown 即时触发，键盘激活走 click ---------- */
+  (function () {
+    var SEL = '.tool-btn, .start-enter, .start-ach, .btn, .ach-close, .ach-del';
+    function tapGlow(btn) {
+      if (!btn || !btn.appendChild) return;
+      var h = btn.__tapHalo;
+      if (!h) {
+        h = document.createElement('span');
+        h.className = 'tap-halo';
+        h.setAttribute('aria-hidden', 'true');
+        btn.appendChild(h);
+        btn.__tapHalo = h;
+        h.addEventListener('animationend', function () { h.classList.remove('run'); });
+      }
+      h.classList.remove('run');
+      void h.offsetWidth;
+      h.classList.add('run');
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+      if (t) tapGlow(t);
+    }, true);
+    document.addEventListener('click', function (e) {
+      if (e.detail !== 0) return;
+      var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+      if (t) tapGlow(t);
+    }, true);
+  })();
+
 })();
 </script>
 </body>
