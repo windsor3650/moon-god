@@ -71,7 +71,7 @@
     transition: border-color .25s, background .25s, color .25s, transform .12s ease;
   }
   .tool-btn:hover { border-color: var(--hair-gold); color: var(--ivory); background: rgba(198, 166, 107, .10); }
-  .tool-btn:active { transform: scale(.95); }
+  .tool-btn:active { color: var(--ivory); border-color: var(--hair-gold); background: rgba(198, 166, 107, .16); }
   .tool-btn svg { width: 27px; height: 27px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .tool-btn svg.solid { fill: currentColor; stroke: none; }
   .tool-btn .ic-off { display: none; }
@@ -145,7 +145,6 @@
   .start-enter:hover img, .start-enter:active img {
     filter: brightness(1.18) drop-shadow(0 0 12px rgba(236, 229, 211, .42));
   }
-  .start-enter:active { transform: scale(.985); }
   .start-ach {
     display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; padding: 0;
     cursor: pointer; outline: none; background: none; border: none; border-radius: 50%;
@@ -154,30 +153,31 @@
   }
   .start-ach svg { width: 38px; height: 38px; display: block; fill: currentColor; stroke: none; filter: drop-shadow(0 0 9px rgba(232, 214, 173, .28)); }
   .start-ach:hover { color: var(--gold-hi); background: rgba(198, 166, 107, .08); }
-  .start-ach:active { transform: scale(.92); }
+  .start-ach:active { color: var(--gold-hi); background: rgba(198, 166, 107, .16); }
 
   /* ---------- 按钮点击光晕（淡金 · 月光流淌，全局顶层，触屏/弹窗遮挡下仍可见） ---------- */
   #tapFx { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
-  .tap-fx { position: absolute; pointer-events: none; opacity: 0; will-change: opacity, transform; }
+  .tap-fx { position: absolute; pointer-events: none; opacity: 0; will-change: opacity; }
+  /* 精确对位：光晕盒每帧严格等于按钮 rect，动画只做透明度 + 阴影扩散，绝不做 transform 缩放（缩放会被看成框体位移） */
   .tap-fx.run { animation: tapHalo .36s cubic-bezier(.2, .7, .3, 1) both; }
   @keyframes tapHalo {
     0% {
-      opacity: 0; transform: scale(.97);
+      opacity: 0;
       box-shadow: 0 0 0 0 rgba(255, 244, 214, 0), 0 0 0 0 rgba(240, 222, 180, 0), 0 0 0 0 rgba(214, 180, 120, 0), 0 0 0 0 rgba(198, 166, 107, 0), inset 0 0 0 rgba(255, 240, 204, 0);
     }
     16% {
-      opacity: 1; transform: scale(1);
-      box-shadow: 0 0 0 1px rgba(255, 244, 214, .52), 0 0 16px 3px rgba(240, 222, 180, .38), 0 0 34px 9px rgba(214, 180, 120, .20), 0 0 62px 16px rgba(198, 166, 107, .09), inset 0 0 18px rgba(255, 240, 204, .13);
+      opacity: 1;
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, .52), 0 0 16px 2px rgba(240, 222, 180, .38), 0 0 34px 8px rgba(214, 180, 120, .20), 0 0 62px 14px rgba(198, 166, 107, .09), inset 0 0 18px rgba(255, 240, 204, .13);
       animation-timing-function: cubic-bezier(.3, .1, .6, .9);
     }
     48% {
-      opacity: .4; transform: scale(1.018);
-      box-shadow: 0 0 0 1px rgba(255, 244, 214, .26), 0 0 22px 5px rgba(240, 222, 180, .20), 0 0 46px 14px rgba(214, 180, 120, .10), 0 0 84px 24px rgba(198, 166, 107, .05), inset 0 0 13px rgba(255, 240, 204, .05);
+      opacity: .4;
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, .26), 0 0 20px 4px rgba(240, 222, 180, .20), 0 0 42px 12px rgba(214, 180, 120, .10), 0 0 76px 20px rgba(198, 166, 107, .05), inset 0 0 13px rgba(255, 240, 204, .05);
       animation-timing-function: cubic-bezier(.4, 0, .7, .5);
     }
     100% {
-      opacity: 0; transform: scale(1.04);
-      box-shadow: 0 0 0 1px rgba(255, 244, 214, 0), 0 0 26px 8px rgba(240, 222, 180, 0), 0 0 54px 18px rgba(214, 180, 120, 0), 0 0 96px 30px rgba(198, 166, 107, 0), inset 0 0 10px rgba(255, 240, 204, 0);
+      opacity: 0;
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, 0), 0 0 24px 6px rgba(240, 222, 180, 0), 0 0 48px 14px rgba(214, 180, 120, 0), 0 0 88px 24px rgba(198, 166, 107, 0), inset 0 0 10px rgba(255, 240, 204, 0);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -191,6 +191,8 @@
     pointer-events: auto; transition: opacity .35s ease; opacity: 1;
   }
   .modal.hide { opacity: 0; pointer-events: none; }
+  /* 隐藏弹窗内若子元素显式写了 pointer-events:auto（如音量滑块），会继续抢点击——统一压掉 */
+  .modal.hide, .modal.hide * { pointer-events: none !important; }
   .modal.hide .card { transform: translateY(14px); }
   .card {
     position: relative; width: 620px; border-radius: 2px; padding: 46px 42px 44px; text-align: center;
@@ -205,9 +207,9 @@
     display: inline-block; border: 1px solid transparent; outline: none; cursor: pointer;
     height: 86px; padding: 0 58px; border-radius: 2px; margin-top: 30px;
     font-family: inherit; font-size: 30px; font-weight: 400; letter-spacing: .3em; text-indent: .3em;
-    transition: transform .12s ease, background .25s, border-color .25s, color .25s, box-shadow .25s;
+    transition: filter .12s ease, background .25s, border-color .25s, color .25s, box-shadow .25s;
   }
-  .btn:active { transform: scale(.975); }
+  .btn:active { filter: brightness(1.14); }
   .btn.primary {
     color: #eee3c8; background: rgba(198, 166, 107, .07); border-color: rgba(198, 166, 107, .62);
     box-shadow: inset 0 0 0 4px rgba(8, 10, 24, .5), inset 0 0 0 5px rgba(198, 166, 107, .18);
@@ -285,6 +287,7 @@
     color: var(--ivory); line-height: 1.2;
   }
   .over-title::after { content: ''; display: block; width: 46px; height: 1px; background: rgba(198, 166, 107, .6); margin: 22px auto 0; }
+  .over-title.long { font-size: 40px; letter-spacing: 7px; text-indent: 7px; }
   .over-score-label { margin-top: 30px; font-size: 19px; color: rgba(236, 229, 211, .48); letter-spacing: 7px; text-indent: 7px; }
   .over-score {
     font-size: 104px; font-weight: 400; line-height: 1.06; color: #e9dcbd; letter-spacing: 2px;
@@ -340,7 +343,7 @@
     display: flex; align-items: center; justify-content: center; font-family: "XiaoLu", Georgia, serif;
   }
   .ach-close:hover { border-color: var(--gold-hi); color: #fff; }
-  .ach-close:active { transform: scale(.94); }
+  .ach-close:active { color: #fff; border-color: var(--gold-hi); background: rgba(198, 166, 107, .16); }
 
   #achPop {
     position: absolute; left: 50%; top: 150px; width: 468px; z-index: 18;
@@ -463,7 +466,7 @@
 
   <div id="over" class="modal hide">
     <div class="card over-card">
-      <h2 class="over-title">月亮碎了一角</h2>
+      <h2 class="over-title" id="overTitle">月亮碎了一角</h2>
       <div class="over-score-label">本局分数</div>
       <div class="over-score" id="overScore">0</div>
       <div class="over-best">最高分 <span id="overBest">0</span></div>
@@ -1387,6 +1390,7 @@
     warn: false,              // 顶部临近警戒线预警
     overBall: null,           // 触发判负的那颗球（闪白演出用）
     overFlashT: 0,
+    overTitle: '',             // 本局结局文字（判负瞬间按场上留存球决定）
     darkAttempts: 0,          // 10 级异色保底计数（9+9 合成次数）
     ghosts: [],               // 异色湮灭残影
     shake: 0                  // 爆炸震屏剩余时长
@@ -1464,7 +1468,7 @@
     st.hasLevel4 = false;
     bag.sig = ''; bag.arr = []; bag.idx = 0;
     st.deadlineTimer = 0; st.warn = false;
-    st.overBall = null; st.overFlashT = 0;
+    st.overBall = null; st.overFlashT = 0; st.overTitle = '';
     st.paused = false; st.pauseKind = null;
     st.cur = { level: randLevel(), x: 375, y: SPAWN_Y, ready: true, appear: 1 };
     st.next = randLevel();
@@ -1877,6 +1881,7 @@
     st.warn = false; st.deadlineTimer = 0;
     st.overBall = ball || null;
     st.overFlashT = 0;
+    st.overTitle = overTitleNow();   // 结局文字在判负瞬间定下，之后闪白期物理仍在跑也不改
     $('pauseModal').classList.add('hide');
     sfxOver();
     if (st.score > st.best) {
@@ -1887,9 +1892,25 @@
     setTimeout(function () { if (st.mode === 'over') showOver(); }, FLASH_TOTAL * 1000);
   }
 
+  /* 结局文字（按判负瞬间场上留存的球判定）：
+     有哥伦比娅(11级) + 桑多涅(普通10级) → 若我们再次相见；只有哥伦比娅 → 新月方升；都没有 → 月亮碎了一角 */
+  function overTitleNow() {
+    var hasMoon = false, hasSandrone = false;
+    for (var i = 0; i < st.balls.length; i++) {
+      var b = st.balls[i];
+      if (b.level >= MAX_LV) hasMoon = true;
+      else if (b.level === DARK_LEVEL && !b.dark) hasSandrone = true;
+    }
+    return hasMoon ? (hasSandrone ? '若我们再次相见' : '新月方升') : '月亮碎了一角';
+  }
+
   function showOver() {
     $('overScore').textContent = String(st.score);
     $('overBest').textContent = String(st.best);
+    var oTitle = st.overTitle || overTitleNow();
+    var oTitleEl = $('overTitle');
+    oTitleEl.textContent = oTitle;
+    oTitleEl.classList.toggle('long', oTitle.length >= 7);
     var lv = st.maxLevel;
     $('overImg').src = asset('assets/ball' + pad2(lv) + '.png');
     $('overName').textContent = NAMES[lv];
@@ -1920,7 +1941,7 @@
     startBgm();
     st.mode = 'home'; st.paused = false; st.pauseKind = null; st.dragging = false;
     st.balls = []; st.cur = null; st.texts = []; st.particles = []; st.banner = null;
-    st.deadlineTimer = 0; st.warn = false; st.overBall = null;
+    st.deadlineTimer = 0; st.warn = false; st.overBall = null; st.overTitle = '';
     st.ghosts = []; st.shake = 0; st.darkAttempts = 0;
     homeT0 = performance.now();
     $('start').classList.remove('hide');
@@ -3027,7 +3048,7 @@
     }
   });
   /* ---------- 按钮点击光晕：pointerdown 即时触发（鼠标/触屏同效），键盘激活走 click ----------
-     光晕画在 body 下的全局顶层 #tapFx 上，按钮被弹窗/切屏遮住后仍能完整看到 0.96s 渐隐 ---------- */
+     光晕画在 body 下的全局顶层 #tapFx 上，按钮被弹窗/切屏遮住后仍能完整看到 0.36s 渐隐 ---------- */
   (function () {
     var SEL = '.tool-btn, .start-enter, .start-ach, .btn, .ach-close, .ach-del';
     var layer = null;
@@ -3047,18 +3068,32 @@
       var cs = getComputedStyle(btn);
       var h = document.createElement('span');
       h.className = 'tap-fx';
-      h.style.left = r.left + 'px';
-      h.style.top = r.top + 'px';
-      h.style.width = r.width + 'px';
-      h.style.height = r.height + 'px';
       h.style.borderRadius = cs.borderRadius || '50%';
       getLayer().appendChild(h);
+      /* 每帧跟随按钮 rect：按钮不再有 :active 缩放，弹窗开合时卡片位移也能贴合 */
+      var raf = 0, removed = false;
+      function place() {
+        var q = btn.getBoundingClientRect();
+        if (q.width > 0 && q.height > 0) {
+          h.style.left = q.left + 'px';
+          h.style.top = q.top + 'px';
+          h.style.width = q.width + 'px';
+          h.style.height = q.height + 'px';
+        }
+      }
+      place();
+      function tick() {
+        if (removed) return;
+        place();
+        raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
       void h.offsetWidth;
       h.classList.add('run');
-      var removed = false;
       function rm() {
         if (removed) return;
         removed = true;
+        if (raf) cancelAnimationFrame(raf);
         if (h.parentNode) h.parentNode.removeChild(h);
       }
       h.addEventListener('animationend', rm);
