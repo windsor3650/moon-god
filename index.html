@@ -159,7 +159,7 @@
   /* ---------- 按钮点击光晕（淡金 · 月光流淌，全局顶层，触屏/弹窗遮挡下仍可见） ---------- */
   #tapFx { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
   .tap-fx { position: absolute; pointer-events: none; opacity: 0; will-change: opacity, transform; }
-  .tap-fx.run { animation: tapHalo .96s cubic-bezier(.22, .61, .36, 1) both; }
+  .tap-fx.run { animation: tapHalo .36s cubic-bezier(.2, .7, .3, 1) both; }
   @keyframes tapHalo {
     0% {
       opacity: 0; transform: scale(.97);
@@ -168,20 +168,20 @@
     16% {
       opacity: 1; transform: scale(1);
       box-shadow: 0 0 0 1px rgba(255, 244, 214, .52), 0 0 16px 3px rgba(240, 222, 180, .38), 0 0 34px 9px rgba(214, 180, 120, .20), 0 0 62px 16px rgba(198, 166, 107, .09), inset 0 0 18px rgba(255, 240, 204, .13);
-      animation-timing-function: cubic-bezier(.25, .46, .45, .94);
+      animation-timing-function: cubic-bezier(.3, .1, .6, .9);
     }
-    46% {
-      opacity: 1; transform: scale(1.022);
-      box-shadow: 0 0 0 1px rgba(255, 244, 214, .28), 0 0 24px 6px rgba(240, 222, 180, .22), 0 0 52px 16px rgba(214, 180, 120, .12), 0 0 96px 28px rgba(198, 166, 107, .06), inset 0 0 14px rgba(255, 240, 204, .06);
-      animation-timing-function: cubic-bezier(.4, 0, .6, 1);
+    48% {
+      opacity: .4; transform: scale(1.018);
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, .26), 0 0 22px 5px rgba(240, 222, 180, .20), 0 0 46px 14px rgba(214, 180, 120, .10), 0 0 84px 24px rgba(198, 166, 107, .05), inset 0 0 13px rgba(255, 240, 204, .05);
+      animation-timing-function: cubic-bezier(.4, 0, .7, .5);
     }
     100% {
-      opacity: 0; transform: scale(1.055);
-      box-shadow: 0 0 0 1px rgba(255, 244, 214, 0), 0 0 34px 10px rgba(240, 222, 180, 0), 0 0 72px 24px rgba(214, 180, 120, 0), 0 0 130px 40px rgba(198, 166, 107, 0), inset 0 0 10px rgba(255, 240, 204, 0);
+      opacity: 0; transform: scale(1.04);
+      box-shadow: 0 0 0 1px rgba(255, 244, 214, 0), 0 0 26px 8px rgba(240, 222, 180, 0), 0 0 54px 18px rgba(214, 180, 120, 0), 0 0 96px 30px rgba(198, 166, 107, 0), inset 0 0 10px rgba(255, 240, 204, 0);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tap-fx.run { animation-duration: .45s; }
+    .tap-fx.run { animation-duration: .2s; }
   }
 
   /* ---------- Modals ---------- */
@@ -3062,7 +3062,7 @@
         if (h.parentNode) h.parentNode.removeChild(h);
       }
       h.addEventListener('animationend', rm);
-      setTimeout(rm, 1400);
+      setTimeout(rm, 800);
     }
     function onDown(e) {
       var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
