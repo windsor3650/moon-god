@@ -1041,19 +1041,121 @@
     celesta(1174.66, t0 + 0.37, 0.080, bus, a);
   }
 
+  /* ===== 背景音乐（BGM）=====
+     主通道：把内嵌 mp3 的 data: URL 自己 atob 成二进制 → decodeAudioData → AudioBufferSourceNode 循环播放。
+             绕开国产内核对大体积 data: 音频不解码、以及 <audio>.play() 必须严格在触摸手势里同步调用的限制。
+     兜底  ：解码失败或无 WebAudio 时退回 <audio>；play() 被拒不再吞掉意图，之后任意一次触摸/点击手势都会重试。 */
   var bgmAudio = null, bgmBase = 0.45;
-  function startBgm() {
+  var bgmBuf = null, bgmBufTried = false, bgmFallback = false;
+  var bgmSrc = null, bgmGain = null, bgmWanted = false, bgmStartAt = 0, bgmOffset = 0;
+
+  function bgmVol() { return clamp(bgmBase * musicVol, 0, 1); }
+
+  /* 解码内嵌 BGM（异步一次；完成回调里自行尝试起播） */
+  function bgmDecode() {
+    if (bgmBuf || bgmBufTried) return;
+    bgmBufTried = true;
+    var a = ac();
+    if (!a || !a.decodeAudioData) { bgmFallback = true; return; }
+    var m = /^data:audio\/[^;]+;base64,([\s\S]+)$/.exec(BGM_SRC || '');
+    if (!m) { bgmFallback = true; return; }
+    var bytes;
+    try {
+      var bin = atob(m[1]);
+      bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    } catch (e) { bgmFallback = true; return; }
+    try {
+      a.decodeAudioData(bytes.buffer,
+        function (buf) { bgmBuf = buf; bgmStart(); },
+        function () { bgmFallback = true; bgmStart(); });
+    } catch (e) { bgmFallback = true; }
+  }
+
+  /* 兜底：<audio> 播放（失败静默，由 bgmGesture 在手势里重试） */
+  function bgmAudioPlay() {
     if (!BGM_SRC || muted || musicVol <= 0) return;
     if (!bgmAudio) {
       bgmAudio = new Audio(BGM_SRC);
       bgmAudio.loop = true;
       bgmAudio.preload = 'auto';
+      try { bgmAudio.setAttribute('playsinline', ''); } catch (e) {}
     }
-    bgmAudio.volume = clamp(bgmBase * musicVol, 0, 1);
-    bgmAudio.play().catch(function () {});
+    bgmAudio.volume = bgmVol();
+    try {
+      var pr = bgmAudio.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
   }
-  function stopBgm() { if (bgmAudio) bgmAudio.pause(); }
-  function syncBgmVolume() { if (bgmAudio) bgmAudio.volume = clamp(bgmBase * musicVol, 0, 1); }
+
+  /* 起播/续播：WebAudio 通道要求上下文 running，未恢复时等 resume 完成或下一次手势 */
+  function bgmStart() {
+    if (!bgmWanted || muted || musicVol <= 0) return;
+    var a = actx;
+    if (bgmBuf && a) {
+      if (a.state !== 'running') {
+        try {
+          var p = a.resume();
+          if (p && p.then) p.then(function () { if (bgmWanted) bgmStart(); }).catch(function () {});
+        } catch (e) {}
+        return;
+      }
+      if (bgmSrc) return;
+      try {
+        if (!bgmGain) { bgmGain = a.createGain(); bgmGain.connect(a.destination); }
+        bgmGain.gain.value = bgmVol();
+        var s = a.createBufferSource();
+        s.buffer = bgmBuf; s.loop = true;
+        s.connect(bgmGain);
+        bgmOffset = (bgmBuf.duration > 0) ? (bgmOffset % bgmBuf.duration) : 0;
+        s.start(0, bgmOffset);
+        bgmStartAt = a.currentTime - bgmOffset;
+        bgmSrc = s;
+        return;
+      } catch (e) { bgmSrc = null; bgmFallback = true; }
+    }
+    if (bgmFallback) bgmAudioPlay();
+  }
+
+  function startBgm() {
+    if (!BGM_SRC || muted || musicVol <= 0) return;
+    bgmWanted = true;
+    bgmDecode();   /* 解码完成后会回调 bgmStart */
+    bgmStart();
+  }
+
+  function stopBgm() {
+    bgmWanted = false;
+    if (bgmSrc) {
+      try { if (actx && bgmBuf) bgmOffset = (actx.currentTime - bgmStartAt) % bgmBuf.duration; } catch (e) {}
+      try { bgmSrc.stop(); } catch (e) {}
+      try { bgmSrc.disconnect(); } catch (e) {}
+      bgmSrc = null;
+    }
+    if (bgmAudio) { try { bgmAudio.pause(); } catch (e) {} }
+  }
+
+  function syncBgmVolume() {
+    var v = bgmVol();
+    if (bgmGain) { try { bgmGain.gain.value = v; } catch (e) {} }
+    if (bgmAudio) bgmAudio.volume = v;
+  }
+
+  /* 手势解锁：夸克 U4 / 小米浏览器不一定把 pointerdown 当作用户手势，只认 touchstart/touchend/click；
+     所以常驻监听多种手势（不再 once），每次手势都恢复 AudioContext、启动解码并重试播放 */
+  function bgmGesture() {
+    ac();
+    bgmDecode();
+    if (bgmWanted && !muted && musicVol > 0) {
+      bgmStart();
+      if (bgmAudio && bgmAudio.paused && bgmFallback) {
+        try { var pr = bgmAudio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      }
+    }
+  }
+  ['touchstart', 'touchend', 'click', 'pointerdown', 'keydown'].forEach(function (ev) {
+    try { window.addEventListener(ev, bgmGesture, { capture: true, passive: true }); } catch (e) { window.addEventListener(ev, bgmGesture, true); }
+  });
 
   function playVoice(level) {
     var list = VOICES[level];
