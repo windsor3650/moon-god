@@ -156,13 +156,10 @@
   .start-ach:hover { color: var(--gold-hi); background: rgba(198, 166, 107, .08); }
   .start-ach:active { transform: scale(.92); }
 
-  /* ---------- 按钮点击光晕（淡金 · 月光流淌） ---------- */
-  .tool-btn, .start-ach, .btn, .ach-del { position: relative; }
-  .tap-halo {
-    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    opacity: 0; z-index: 1; will-change: opacity, transform;
-  }
-  .tap-halo.run { animation: tapHalo .96s cubic-bezier(.22, .61, .36, 1) both; }
+  /* ---------- 按钮点击光晕（淡金 · 月光流淌，全局顶层，触屏/弹窗遮挡下仍可见） ---------- */
+  #tapFx { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .tap-fx { position: absolute; pointer-events: none; opacity: 0; will-change: opacity, transform; }
+  .tap-fx.run { animation: tapHalo .96s cubic-bezier(.22, .61, .36, 1) both; }
   @keyframes tapHalo {
     0% {
       opacity: 0; transform: scale(.97);
@@ -184,7 +181,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tap-halo.run { animation-duration: .45s; }
+    .tap-fx.run { animation-duration: .45s; }
   }
 
   /* ---------- Modals ---------- */
@@ -3029,33 +3026,56 @@
       startBgm();
     }
   });
-  /* ---------- 按钮点击光晕：pointerdown 即时触发，键盘激活走 click ---------- */
+  /* ---------- 按钮点击光晕：pointerdown 即时触发（鼠标/触屏同效），键盘激活走 click ----------
+     光晕画在 body 下的全局顶层 #tapFx 上，按钮被弹窗/切屏遮住后仍能完整看到 0.96s 渐隐 ---------- */
   (function () {
     var SEL = '.tool-btn, .start-enter, .start-ach, .btn, .ach-close, .ach-del';
-    function tapGlow(btn) {
-      if (!btn || !btn.appendChild) return;
-      var h = btn.__tapHalo;
-      if (!h) {
-        h = document.createElement('span');
-        h.className = 'tap-halo';
-        h.setAttribute('aria-hidden', 'true');
-        btn.appendChild(h);
-        btn.__tapHalo = h;
-        h.addEventListener('animationend', function () { h.classList.remove('run'); });
+    var layer = null;
+    function getLayer() {
+      if (!layer || !layer.parentNode) {
+        layer = document.createElement('div');
+        layer.id = 'tapFx';
+        layer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(layer);
       }
-      h.classList.remove('run');
+      return layer;
+    }
+    function tapGlow(btn) {
+      if (!btn || !btn.getBoundingClientRect) return;
+      var r = btn.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      var cs = getComputedStyle(btn);
+      var h = document.createElement('span');
+      h.className = 'tap-fx';
+      h.style.left = r.left + 'px';
+      h.style.top = r.top + 'px';
+      h.style.width = r.width + 'px';
+      h.style.height = r.height + 'px';
+      h.style.borderRadius = cs.borderRadius || '50%';
+      getLayer().appendChild(h);
       void h.offsetWidth;
       h.classList.add('run');
+      var removed = false;
+      function rm() {
+        if (removed) return;
+        removed = true;
+        if (h.parentNode) h.parentNode.removeChild(h);
+      }
+      h.addEventListener('animationend', rm);
+      setTimeout(rm, 1400);
     }
-    document.addEventListener('pointerdown', function (e) {
+    function onDown(e) {
       var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
       if (t) tapGlow(t);
-    }, true);
+    }
+    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('click', function (e) {
       if (e.detail !== 0) return;
-      var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
-      if (t) tapGlow(t);
+      onDown(e);
     }, true);
+    if (!window.PointerEvent) {
+      document.addEventListener('touchstart', onDown, { capture: true, passive: true });
+    }
   })();
 
 })();
