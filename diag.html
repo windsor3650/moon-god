@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>合成大月神 · 音频诊断</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0c0a1a;color:#ece5d3;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:16px 14px 40px}
+  h1{font-size:20px;margin:4px 0 10px;text-align:center}
+  .tip{font-size:13px;line-height:1.6;color:#b9b2a2;text-align:center;margin-bottom:12px}
+  button{display:block;width:100%;padding:14px;font-size:17px;border-radius:10px;border:1px solid #d8b46a;background:#241f3a;color:#f4e6c0;margin-bottom:10px}
+  button:active{background:#332b52}
+  #log{background:#07060f;border:1px solid #2a2544;border-radius:8px;padding:10px;font:12px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;min-height:120px}
+  .ok{color:#7ee787}.bad{color:#ff8d8d}.warn{color:#ffd479}.dim{color:#8e88a0}
+  #copy{background:#1a172b;border-color:#3a3358;color:#cfc7b5;font-size:15px;padding:11px}
+</style>
+</head>
+<body>
+<h1>音频诊断</h1>
+<div class="tip">在出问题的浏览器里打开本页。<br>点「开始测试」后会依次响几声（正常应听到「滴」和一句语音），最后把结果截图或复制发回。</div>
+<button id="run">开始测试</button>
+<button id="copy" style="display:none">复制测试结果</button>
+<div id="log">等待测试…</div>
+<script>
+(function () {
+  var M09 = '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bStVdDWHcCGx//tUxL2ACTxHT6ekyrkrjGf08w3NC6AMFL2E4a0KfSzKvVkLs6P0BIGQ8YEqWuQXWTHEaFKJLAwqPAo1R4cLCZgiDOQyigiTNpPnQIytAe////nVG+uqqVAVwbU7lv8sx1IddNr9UbJ9IIOOicieTkoUi5OSz9Mz0T+ruIyz5vf/H1ELpBIDuPjEEllDKQHLERM16rBc56K1WPy0rd///1gCF0HNSgZa0WlYDxaSmSRoBRYkSLJU5GWOSeqciMBo//tUxMiACRBtKy0YbMEfDmWllgxoTHgVEQVDoliIDHhKWPCIq4RDjwaEUjh3yxYq78tp/R//+55MQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqAEEiGBo6KBrocd3H/fyWZ5VbmeOWKssssBhQTof/5HZ9WXJgoYGDR0MmUFKhkytQcdD//VE/////0VEs7GKiqh2djFRFR///uxiggakOzlMVASkdjFDAwYGq//tUxNWACTilK4wwY8EnCKVxh5gADVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tUxOEACZRvJyykyIEJB+LFhhhQVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tUxNgDy3V8mCwMT8gAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+  var REMOTE = 'audio_test.mp3';
+  var logEl = document.getElementById('log');
+  var lines = [];
+  function out(s, cls) {
+    lines.push(s);
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = s;
+    logEl.appendChild(d);
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function withTimeout(p, ms, tag) {
+    return new Promise(function (res) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; res('TIMEOUT(' + (tag || ms) + ')'); } }, ms);
+      Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(t); res(v); } },
+        function (e) { if (!done) { done = true; clearTimeout(t); res('REJECT ' + (e && (e.name + ': ' + e.message) || e)); } });
+    });
+  }
+  function dataToBytes(b64) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  function wavB64() {
+    /* 0.5s 440Hz 16-bit 单声道 WAV */
+    var sr = 22050, n = Math.floor(sr * 0.5), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 440 * i / sr) * 8000 * (1 - i / n)), true);
+    var u8 = new Uint8Array(buf), s = '';
+    for (var j = 0; j < u8.length; j++) s += String.fromCharCode(u8[j]);
+    return btoa(s);
+  }
+  function decode(ctx, ab) {
+    return new Promise(function (res) {
+      var done = false;
+      function ok(b) { if (!done) { done = true; res({ ok: true, buf: b }); } }
+      function bad(e) { if (!done) { done = true; res({ ok: false, err: (e && (e.name || e.message)) || String(e) }); } }
+      try {
+        var r = ctx.decodeAudioData(ab, ok, bad);
+        if (r && r.then) r.then(ok, bad);
+      } catch (e) { bad(e); }
+    });
+  }
+  function playAudioEl(src, label) {
+    return new Promise(function (res) {
+      var ev = [];
+      var a = new Audio();
+      a.preload = 'auto';
+      a.playsInline = true;
+      a.volume = 1;
+      ['loadedmetadata', 'canplay', 'playing', 'ended', 'error', 'stalled', 'suspend'].forEach(function (n) {
+        a.addEventListener(n, function () { ev.push(n + (n === 'error' && a.error ? '(' + a.error.code + ')' : '')); });
+      });
+      a.src = src;
+      var pr = null;
+      try { pr = a.play(); } catch (e) { ev.push('throw:' + e.name); }
+      var r = withTimeout(pr, 2600, 'play');
+      Promise.resolve(r).then(function (v) {
+        setTimeout(function () { try { a.pause(); } catch (e) {} res((v === undefined ? 'resolved' : v) + ' events=[' + ev.join(',') + ']'); }, 900);
+      });
+    });
+  }
+
+  document.getElementById('run').addEventListener('click', async function () {
+    var btn = this; btn.disabled = true; btn.textContent = '测试中…';
+    logEl.innerHTML = ''; lines = [];
+    try {
+      out('== 环境 ==', 'dim');
+      out('UA: ' + navigator.userAgent);
+      out('href: ' + location.href);
+      out('muted(localStorage): ' + localStorage.getItem('moon_god_muted') + ' vol: ' + localStorage.getItem('moon_god_vol'));
+      out('AudioContext: ' + (typeof (window.AudioContext || window.webkitAudioContext)) + '  Audio: ' + (typeof window.Audio) + '  PointerEvent: ' + (typeof window.PointerEvent));
+
+      out('', 'dim');
+      out('== 1. AudioContext ==', 'dim');
+      var ctx = null;
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { out('创建失败: ' + e, 'bad'); }
+      if (ctx) {
+        out('初始 state: ' + ctx.state + ' sampleRate: ' + ctx.sampleRate);
+        var r1 = await withTimeout(ctx.resume(), 1500, 'resume');
+        await sleep(200);
+        out('resume(): ' + (r1 === undefined ? 'resolved' : r1) + ' → state: ' + ctx.state, ctx.state === 'running' ? 'ok' : 'bad');
+
+        out('', 'dim');
+        out('== 2. WebAudio 蜂鸣（应听到一声「滴」）==', 'dim');
+        try {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.value = 880;
+          g.gain.value = 0.25; o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.35);
+          out('已调用 oscillator.start()', 'ok');
+        } catch (e) { out('蜂鸣失败: ' + e, 'bad'); }
+        await sleep(700);
+
+        out('', 'dim');
+        out('== 3. decodeAudioData（内嵌 MP3 12KB）==', 'dim');
+        var mp3bytes = dataToBytes(M09);
+        var d1 = await withTimeout(decode(ctx, mp3bytes.buffer.slice(0)), 3000, 'decode-mp3');
+        if (d1 && d1.ok) {
+          out('MP3 解码成功 duration=' + d1.buf.duration.toFixed(2) + 's ch=' + d1.buf.numberOfChannels, 'ok');
+          out('', 'dim');
+          out('== 4. AudioBufferSourceNode 播放（应听到一句语音）==', 'dim');
+          try {
+            var s = ctx.createBufferSource(); s.buffer = d1.buf; s.connect(ctx.destination); s.start(0);
+            out('已播放解码出的 MP3 缓冲', 'ok');
+          } catch (e) { out('播放失败: ' + e, 'bad'); }
+          await sleep(1200);
+        } else {
+          out('MP3 解码失败: ' + (d1 && d1.err ? d1.err : d1), 'bad');
+        }
+
+        out('', 'dim');
+        out('== 5. decodeAudioData（内嵌 WAV 440Hz）==', 'dim');
+        var d2 = await withTimeout(decode(ctx, dataToBytes(wavB64()).buffer), 3000, 'decode-wav');
+        if (d2 && d2.ok) out('WAV 解码成功 duration=' + d2.buf.duration.toFixed(2) + 's', 'ok');
+        else out('WAV 解码失败: ' + (d2 && d2.err ? d2.err : d2), 'bad');
+      }
+
+      out('', 'dim');
+      out('== 6. <audio> + data: URL ==', 'dim');
+      out(await playAudioEl('data:audio/mpeg;base64,' + M09, 'data'));
+
+      out('', 'dim');
+      out('== 7. <audio> + blob: URL ==', 'dim');
+      try {
+        var blob = new Blob([dataToBytes(M09)], { type: 'audio/mpeg' });
+        out('blob.size=' + blob.size + ' → ' + await playAudioEl(URL.createObjectURL(blob), 'blob'));
+      } catch (e) { out('blob 测试异常: ' + e, 'bad'); }
+
+      out('', 'dim');
+      out('== 8. <audio> + https URL ==', 'dim');
+      out(await playAudioEl(REMOTE, 'https'));
+
+      out('', 'dim');
+      out('== 9. fetch(https) → decodeAudioData ==', 'dim');
+      if (ctx) {
+        try {
+          var fr = await withTimeout(fetch(REMOTE + '?t=' + Date.now()), 4000, 'fetch');
+          if (fr && fr.ok) {
+            var ab = await fr.arrayBuffer();
+            out('fetch ok bytes=' + ab.byteLength);
+            var d3 = await withTimeout(decode(ctx, ab), 3000, 'decode-remote');
+            if (d3 && d3.ok) out('远程 MP3 解码成功 duration=' + d3.buf.duration.toFixed(2) + 's', 'ok');
+            else out('远程 MP3 解码失败: ' + (d3 && d3.err ? d3.err : d3), 'bad');
+          } else out('fetch 结果: ' + (fr && fr.status ? fr.status : fr), 'bad');
+        } catch (e) { out('fetch 异常: ' + e, 'bad'); }
+      }
+
+      out('', 'dim');
+      out('== 完成 == 把以上内容截图或复制发回', 'warn');
+    } catch (e) {
+      out('测试脚本异常: ' + e, 'bad');
+    }
+    btn.disabled = false; btn.textContent = '重新测试';
+    document.getElementById('copy').style.display = 'block';
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var txt = lines.join('\n');
+    var ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); this.textContent = '已复制，去粘贴发送'; } catch (e) { this.textContent = '复制失败，请直接截图'; }
+    setTimeout(function () { document.body.removeChild(ta); }, 200);
+  });
+})();
+</script>
+</body>
+</html>
