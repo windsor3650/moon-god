@@ -403,15 +403,16 @@
   .ach-pop-ds { font-size: 14px; color: rgba(236, 229, 211, .58); margin-top: 3px; letter-spacing: 1px; line-height: 1.25; }
   .ach-pop-txt { min-width: 0; flex: 1; }
 
-  /* Loading */
+  /* Loading：独立全屏层（不依赖 #stage 的 JS 缩放），首帧即居中，避免脚本尚未执行时文字落在右下角 */
   #loading {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: #05070f; pointer-events: auto; transition: opacity .5s ease; gap: 30px;
+    position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #05070f; pointer-events: auto; transition: opacity .5s ease; gap: min(4vw, 2.25vh);
   }
   #loading.hide { opacity: 0; pointer-events: none; }
-    #loading .lt { font-size: 26px; color: rgba(236, 229, 211, .72); letter-spacing: 10px; font-weight: 400; }
-  #loading .bar { width: 300px; height: 1px; background: rgba(226, 214, 188, .14); overflow: hidden; }
+  #loading .lt { font-size: min(3.47vw, 1.95vh); color: rgba(236, 229, 211, .72); letter-spacing: min(1.34vw, .75vh); font-weight: 400; text-indent: min(1.34vw, .75vh); }
+  #loading .bar { width: min(40vw, 22.5vh); height: 1px; background: rgba(226, 214, 188, .14); overflow: hidden; }
   #loading .fill { height: 100%; width: 0%; background: linear-gradient(90deg, rgba(198, 166, 107, .3), var(--gold-hi)); transition: width .2s linear; }
+
 </style>
 </head>
 <body>
@@ -556,12 +557,29 @@
 
   <div id="toast"></div>
 
-  <div id="loading">
-    <div class="lt">月亮进食中…</div>
-    <div class="bar"><div class="fill" id="loadFill"></div></div>
-  </div>
 </div>
 
+<!-- 加载层放在 #stage 之外：脚本未执行、舞台还没缩放时也能正确居中 -->
+<div id="loading">
+  <div class="lt">月亮进食中…</div>
+  <div class="bar"><div class="fill" id="loadFill"></div></div>
+</div>
+
+<script>
+/* 首屏对齐：主体脚本（5MB 内嵌资源）解析前先把 750×1334 舞台缩放到位，避免首次绘制露出未缩放的界面 */
+(function () {
+  var st = document.getElementById('stage');
+  if (!st) return;
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vw / 750, vh / 1334);
+    st.style.transform = 'translate(' + ((vw - 750 * s) / 2) + 'px,' + ((vh - 1334 * s) / 2) + 'px) scale(' + s + ')';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+})();
+</script>
 <script>
 (function () {
   'use strict';
