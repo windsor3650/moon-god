@@ -820,10 +820,11 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     /* 大消除（2） */
     { id: 'clean10k', name: '小尺寸月落银的生产规范', desc: '10000分后场上被消除得小于等于10个球', icon: 'assets/ball11.png', chars: ['assets/ball11.png'] },
     { id: 'clean20k', name: '胜负欲', desc: '20000分后场上被消除得小于等于10个球', icon: 'assets/ball11.png', chars: ['assets/ball11.png'] },
-    /* 隐藏成就（3） */
+    /* 隐藏成就（4） */
     { id: 'columbinafly', name: '哥伦比娅能飞', desc: '两个哥伦比娅碰撞消除', icon: 'assets/ball11.png', chars: ['assets/ball11.png'], hidden: true, special: true },
     { id: 'mirrorwater', name: '何物映自身于镜水', desc: '桑多涅和异色桑多涅碰撞消除', icon: 'assets/ball10_2.png', chars: ['assets/ball10.png', 'assets/ball10_2.png'], hidden: true, special: true },
-    { id: 'threemoons', name: '三月重临', desc: '场上同时存在三个哥伦比娅', icon: 'assets/ball11.png', chars: ['assets/ball11.png'], hidden: true, special: true }
+    { id: 'threemoons', name: '三月重临', desc: '场上同时存在三个哥伦比娅', icon: 'assets/ball11.png', chars: ['assets/ball11.png'], hidden: true, special: true },
+    { id: 'artblast', name: '艺术就是爆炸', desc: '一局内桑多涅和异色桑多涅碰撞消除3次', icon: 'assets/ball10_2.png', chars: ['assets/ball10.png', 'assets/ball10_2.png'], hidden: true, special: true }
   ];
 
   /* 场上共存类成就：每次落球 / 合成 / 消除后复查（错谬 = 异色 10 级，桑多涅 = 普通 10 级） */
@@ -1552,6 +1553,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     overFlashT: 0,
     overTitle: '',             // 本局结局文字（判负瞬间按场上留存球决定）
     darkAttempts: 0,          // 10 级异色保底计数（9+9 合成次数）
+    darkMerges: 0,            // 本局桑多涅×异色桑多涅碰撞消除次数
     ghosts: [],               // 异色湮灭残影
     shake: 0                  // 爆炸震屏剩余时长
   };
@@ -1634,7 +1636,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     st.next = randLevel();
     st.combo = 0; st.lastMergeAt = -10;
     st.texts = []; st.particles = []; st.banner = null;
-    st.darkAttempts = 0; st.ghosts = []; st.shake = 0;
+    st.darkAttempts = 0; st.darkMerges = 0; st.ghosts = []; st.shake = 0;
     st.dragging = false;
     st._nextShown = -1;
     updateHud();
@@ -1930,7 +1932,13 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     /* 桑多涅（普通 10 级）与错谬（异色 10 级）相撞：不合成，双双湮灭 +300 分 + 冲击波
        同色相撞（普通+普通、异色+异色）才继续合成下一级（11 级哥伦比娅） */
-    if (lv === DARK_LEVEL && a.dark !== b.dark) { unlockAch('mirrorwater'); darkExplode(a, b, mx, my); return; }
+    if (lv === DARK_LEVEL && a.dark !== b.dark) {
+      unlockAch('mirrorwater');
+      st.darkMerges++;
+      if (st.darkMerges >= 3) unlockAch('artblast');
+      darkExplode(a, b, mx, my);
+      return;
+    }
     if (lv < MAX_LV) {
       var nl = lv + 1;
       /* 9+9 → 10 时判定异色：15% 概率；连续 5 次没出，则第 5 次保底必出（出后计数清零） */
@@ -2116,7 +2124,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     st.mode = 'home'; st.paused = false; st.pauseKind = null; st.dragging = false;
     st.balls = []; st.cur = null; st.texts = []; st.particles = []; st.banner = null;
     st.deadlineTimer = 0; st.warn = false; st.overBall = null; st.overTitle = '';
-    st.ghosts = []; st.shake = 0; st.darkAttempts = 0;
+    st.ghosts = []; st.shake = 0; st.darkAttempts = 0; st.darkMerges = 0;
     homeT0 = performance.now();
     $('start').classList.remove('hide');
     stage.classList.add('home');
